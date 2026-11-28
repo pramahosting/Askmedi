@@ -211,7 +211,6 @@ export async function searchProfiles(opts, { admin = false } = {}) {
   if (opts.telehealth === 'true' || opts.telehealth === true) where.push('p.telehealth');
   if (opts.verified === 'true') where.push('p.is_verified');
   if (opts.min_rating) where.push(`p.rating_avg >= ${P(Number(opts.min_rating))}`);
-  if (opts.state) where.push(`upper(p.state) = upper(${P(opts.state)})`);
   if (opts.country) where.push(`lower(p.country) = lower(${P(opts.country)})`);
   if (opts.language) where.push(`p.details->'languages' ? ${P(opts.language)}`);
   if (opts.claimed === 'true') where.push('p.claimed_by IS NOT NULL');
@@ -230,6 +229,8 @@ export async function searchProfiles(opts, { admin = false } = {}) {
   }
   let distSel = 'NULL::float AS distance';
   const haveGeo = Number.isFinite(lat) && Number.isFinite(lng) && lat != null && lng != null;
+  // A suburb search uses the distance radius, so listings just over a state border still show.
+  if (opts.state && !haveGeo) where.push(`upper(p.state) = upper(${P(opts.state)})`);
   if (haveGeo) {
     const d = DIST(P(lat), P(lng));
     distSel = `CASE WHEN p.lat IS NULL THEN NULL ELSE ${d} END AS distance`;

@@ -22,19 +22,19 @@ export default function ResultCard({ p, active, onHover }: { p: any; active?: bo
         </div>
         <div className="muted">{[p.specialty || p.primary_practice, meta?.types[p.type]?.label].filter(Boolean).join(' · ')}</div>
         <Stars value={p.rating_avg} count={p.rating_count} />
+        {p.address && <div className="result-addr"><MapPin size={14} /> <span>{p.address}</span></div>}
         <div className="result-meta">
-          {p.address && <span><MapPin size={14} /> {p.address}</span>}
           {p.distance != null && <strong>{p.distance} km away</strong>}
           {p.phone && <a href={`tel:${p.phone}`}><Phone size={14} /> {p.phone}</a>}
           {p.telehealth && <span className="chip"><Video size={13} /> Telehealth</span>}
           {p.accepting_new_patients && <span className="chip"><UserPlus size={13} /> New patients</span>}
         </div>
-      </div>
-      <div className="result-cta">
-        <Link to={`/p/${p.id}`} className="btn btn-sm btn-outline">View profile</Link>
-        {p.call_for_action_url && (p.plan === 'standard' || p.plan === 'premium') && (
-          <a href={p.call_for_action_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{p.call_for_action_title || 'Book now'} <ExternalLink size={13} /></a>
-        )}
+        <div className="result-cta">
+          <Link to={`/p/${p.id}`} className="btn btn-sm btn-outline">View profile</Link>
+          {p.call_for_action_url && (p.plan === 'standard' || p.plan === 'premium') && (
+            <a href={p.call_for_action_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{p.call_for_action_title || 'Book now'} <ExternalLink size={13} /></a>
+          )}
+        </div>
       </div>
     </article>
   );

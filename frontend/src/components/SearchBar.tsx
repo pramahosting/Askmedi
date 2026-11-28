@@ -47,13 +47,15 @@ export default function SearchBar({ initial = {}, compact, autoDetect }: Props) 
   const [state, setState] = useState(initial.state || '');
   const [location, setLocation] = useState(initial.place || initial.location || '');
   const [picked, setPicked] = useState<Place | null>(
-    initial.lat && initial.lng ? { locality: initial.place || '', state: '', postcode: '', lat: Number(initial.lat), lng: Number(initial.lng) } : null);
+    initial.lat && initial.lng ? { locality: initial.place || '', state: initial.state || '', postcode: '', lat: Number(initial.lat), lng: Number(initial.lng) } : null);
   const [places, setPlaces] = useState<{ countries: string[]; states: [string, string][] }>({ countries: [AU], states: [] });
   const [detecting, setDetecting] = useState(false);
   const [nameSugg, setNameSugg] = useState<any>(null);
   const [locSugg, setLocSugg] = useState<any[]>([]);
   const [focus, setFocus] = useState<'q' | 'loc' | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [stateList, setStateList] = useState<Place[]>([]);
+  const locInput = useRef<HTMLInputElement>(null);
   const dq = useDebounced(q);
   const dl = useDebounced(location);
   const box = useRef<HTMLFormElement>(null);
@@ -61,7 +63,7 @@ export default function SearchBar({ initial = {}, compact, autoDetect }: Props) 
 
   useEffect(() => { loadPlaces().then(setPlaces); }, []);
 
-  const usePlace = (p: Place) => { setCountry(AU); setPicked(p); setLocation(placeLabel(p)); setState(''); };
+  const usePlace = (p: Place) => { setCountry(AU); setState(p.state || ''); setPicked(p); setLocation(placeLabel(p)); };
 
   // First visit: detect the visitor's suburb once; later visits reuse the remembered suburb.
   useEffect(() => {
@@ -80,18 +82,35 @@ export default function SearchBar({ initial = {}, compact, autoDetect }: Props) 
     setCountry(initial.country || '');
     setState(initial.state || '');
     setLocation(initial.place || initial.location || '');
-    setPicked(initial.lat && initial.lng ? { locality: initial.place || '', state: '', postcode: '', lat: Number(initial.lat), lng: Number(initial.lng) } : null);
+    setPicked(initial.lat && initial.lng ? { locality: initial.place || '', state: initial.state || '', postcode: '', lat: Number(initial.lat), lng: Number(initial.lng) } : null);
   }, [initial.location, initial.country, initial.state, initial.place, initial.lat, initial.lng]);
 
   useEffect(() => {
     if (focus !== 'q' || dq.trim().length < 2) return setNameSugg(null);
     api.get(`/suggest${qs({ q: dq })}`).then(setNameSugg).catch(() => {});
   }, [dq, focus]);
+  // With a state chosen, load all of its suburbs once so the list shows straight away and filters as you type.
+  const listFor = useRef('');
   useEffect(() => {
-    if (focus !== 'loc' || dl.trim().length < 2 || picked) return setLocSugg([]);
+    if (!isAU || !state) { listFor.current = ''; return setStateList([]); }
+    if (focus !== 'loc' || listFor.current === state) return;
+    listFor.current = state;
+    setStateList([]);
+    api.get(`/places/suburbs${qs({ state })}`).then((r) => { if (listFor.current === state) setStateList(r.items); }).catch(() => { listFor.current = ''; });
+  }, [isAU, state, focus]);
+  useEffect(() => {
+    if (focus !== 'loc' || picked) return setLocSugg([]);
+    const t = dl.trim().toLowerCase();
+    if (isAU && state && stateList.length) {
+      const starts = stateList.filter((p) => p.locality.toLowerCase().startsWith(t) || p.postcode.startsWith(t));
+      const has = t ? stateList.filter((p) => !starts.includes(p) && p.locality.toLowerCase().includes(t)) : [];
+      const exact = starts.filter((p) => p.locality.toLowerCase() === t);
+      return setLocSugg([...exact, ...starts.filter((p) => !exact.includes(p)), ...has].slice(0, 200));
+    }
+    if (t.length < 2) return setLocSugg([]);
     const req = isAU ? api.get(`/places/suburbs${qs({ q: dl, state, limit: 12 })}`) : api.get(`/locations${qs({ q: dl })}`);
     req.then((r) => setLocSugg(r.items)).catch(() => {});
-  }, [dl, focus, isAU, state, picked]);
+  }, [dl, focus, isAU, state, picked, stateList]);
   useEffect(() => {
     const h = (e: MouseEvent | TouchEvent) => { if (box.current && !box.current.contains(e.target as Node)) setFocus(null); };
     document.addEventListener('mousedown', h);
@@ -105,7 +124,7 @@ export default function SearchBar({ initial = {}, compact, autoDetect }: Props) 
     const p = over.place || picked;
     const params: Record<string, any> = { q: over.q ?? q, types };
     if (p) {
-      Object.assign(params, { lat: p.lat, lng: p.lng, radius: 25, sort: 'distance', place: over.place ? placeLabel(p) : location });
+      Object.assign(params, { lat: p.lat, lng: p.lng, radius: 25, sort: 'distance', place: over.place ? placeLabel(p) : location, country: AU, state: p.state || state });
     } else {
       if (country) params.country = country;
       if (isAU && state) params.state = state;
@@ -155,7 +174,7 @@ export default function SearchBar({ initial = {}, compact, autoDetect }: Props) 
           {places.countries.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         {isAU && (
-          <select className="sb-state" value={state} onChange={(e) => { setState(e.target.value); setPicked(null); setLocation(''); }} aria-label="State or territory">
+          <select className="sb-state" value={state} onChange={(e) => { setState(e.target.value); setPicked(null); setLocation(''); if (e.target.value) { setFocus('loc'); locInput.current?.focus(); } }} aria-label="State or territory">
             <option value="">All states</option>
             {states.map(([code, name]) => <option key={code} value={code} title={name}>{code}</option>)}
           </select>
@@ -163,10 +182,12 @@ export default function SearchBar({ initial = {}, compact, autoDetect }: Props) 
         <div className="sb-field sb-loc">
           <MapPin size={18} />
           <input
+            ref={locInput}
             value={location}
             onChange={(e) => { setLocation(e.target.value); setPicked(null); }}
             onFocus={() => setFocus('loc')}
-            placeholder={detecting ? 'Finding your suburb…' : isAU ? 'Suburb or postcode' : country ? 'City or area' : 'City, suburb or country'}
+            onClick={() => setFocus('loc')}
+            placeholder={detecting ? 'Finding your suburb…' : isAU ? (state ? `Pick or type a ${state} suburb` : 'Suburb or postcode') : country ? 'City or area' : 'City, suburb or country'}
             aria-label="Suburb or city"
             autoComplete="off"
           />

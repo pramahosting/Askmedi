@@ -1,0 +1,6 @@
+Askmedi fix 4: search location and layout. Copy over your Askmedi folder, keeping the folder structure, then run app.cmd.
+
+M backend/src/services/profiles.js
+M frontend/src/components/ResultCard.tsx
+M frontend/src/components/SearchBar.tsx
+M frontend/src/style.css
