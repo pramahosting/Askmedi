@@ -70,21 +70,21 @@ select[multiple] { padding: .3em; }
   .nav-sep { display: none; }
 }
 
-.hero { position: relative; background: #0b3b3a url(/brand/hero-poster.jpg) center / cover no-repeat; color: #fff; padding: 72px 0 52px; }
+.hero { position: relative; background: #3a4450 url(/brand/hero-poster.jpg) center / cover no-repeat; color: #fff; padding: 72px 0 52px; }
 .hero-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-.hero-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, rgba(8, 47, 46, .88) 0%, rgba(15, 118, 110, .7) 45%, rgba(15, 23, 42, .35) 100%); }
+.hero-shade { position: absolute; inset: 0; z-index: 1; background: rgba(15, 23, 42, .35); }
 .hero-inner { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .hero-inner .searchbar { width: 100%; text-align: left; }
 .hero-inner .popular { justify-content: center; }
 .hero-inner .ask-banner { margin-left: auto; margin-right: auto; }
-.hero h1, .hero .lead { text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+.hero h1, .hero .lead, .hero .popular > .muted { text-shadow: 0 1px 3px rgba(0,0,0,.6), 0 2px 14px rgba(0,0,0,.45); }
 @media (prefers-reduced-motion: reduce) { .hero-media { display: none; } }
 .hero h1 { font-size: 2.4rem; max-width: 780px; }
 .lead { font-size: 1.15rem; opacity: .92; max-width: 720px; margin-bottom: 24px; }
 .lead-sm { font-size: 1.05rem; color: var(--ink2); }
 .popular { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .hero .popular .muted { color: rgba(255,255,255,.8); }
-.hero .chip { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.3); }
+.hero .chip { background: rgba(15,23,42,.35); backdrop-filter: blur(2px); color: #fff; border-color: rgba(255,255,255,.3); }
 .ask-banner { margin-top: 22px; display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 12px; padding: 12px 16px; cursor: pointer; text-align: left; }
 .ask-banner:hover { background: rgba(255,255,255,.22); }
 
