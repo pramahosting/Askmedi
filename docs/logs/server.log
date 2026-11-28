@@ -1,0 +1,5 @@
+[db] using pglite (embedded, data in C:\Users\Jupitor\AppData\Local\Askmedi\data\pgdata)
+[migrate] applied 001_init.sql
+[auth] created administrator admin@askmedi.local
+[seed] loaded 30 sample listings
+[api] Askmedi listening on http://127.0.0.1:8000
