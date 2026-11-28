@@ -21,10 +21,14 @@ export default function Home({ onAsk }: { onAsk: () => void }) {
   return (
     <>
       <section className="hero">
-        <div className="wrap">
+        <video className="hero-media" autoPlay muted loop playsInline preload="metadata" poster="/brand/hero-poster.jpg" aria-hidden="true">
+          <source src="/brand/hero.mp4" type="video/mp4" />
+        </video>
+        <div className="hero-shade" aria-hidden="true" />
+        <div className="wrap hero-inner">
           <h1>{meta?.site.tagline || 'Find healthcare you can trust'}</h1>
           <p className="lead">Search doctors, hospitals, clinics, alternative therapists and medical tourism providers. Read honest patient ratings and compare.</p>
-          <SearchBar />
+          <SearchBar autoDetect />
           <div className="popular">
             <span className="muted">Popular:</span>
             {popular.map((p) => <Link key={p} to={`/search?q=${encodeURIComponent(p)}`} className="chip">{p}</Link>)}
@@ -55,6 +59,10 @@ export default function Home({ onAsk }: { onAsk: () => void }) {
       </section>
 
       <section className="how">
+        <div className="wrap">
+          <h2 className="how-title">How Askmedi works</h2>
+          <img src="/brand/how-askmedi.png" alt="Search for a provider, compare patient ratings, then choose and book" className="how-banner" loading="lazy" />
+        </div>
         <div className="wrap how-grid">
           <div><Search size={26} /><h3>Search</h3><p>By name, specialty, condition or procedure, near you or anywhere in the world.</p></div>
           <div><Star size={26} /><h3>Compare ratings</h3><p>Patients score each provider on what matters: knowledge, communication, wait time, cleanliness and more.</p></div>

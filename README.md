@@ -66,6 +66,10 @@ app.cmd            (Windows)   or see "Development" above
 
 If you start from the zip instead: unzip, then `git init`, `git add .`, `git commit -m "Askmedi 2.0"`, `git remote add origin https://github.com/pramahosting/Askmedi.git`, `git pull --rebase origin main`, `git push -u origin main`.
 
+## Australian suburbs data
+
+`backend/data/au_localities.csv` (suburb, state, postcode, latitude, longitude) is loaded into the `au_localities` table on first start. It comes from the npm package aus-postcode-suburbs 1.3.2 (ISC licence), delivery areas only, with shopping-centre pseudo-suburbs removed. API: `GET /api/v1/places/countries`, `/places/suburbs?q=&state=`, `/places/nearest?lat=&lng=`.
+
 ## Folder layout
 
 ```

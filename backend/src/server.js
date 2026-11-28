@@ -11,6 +11,7 @@ import { migrate } from './migrate.js';
 import { seedMasters, seedSamples } from './seed.js';
 import { loadUser, ensureAdmin, HttpError } from './services/auth.js';
 import { expireClaims } from './services/claims.js';
+import { loadLocalities } from './services/places.js';
 import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import ownerRoutes from './routes/owner.js';
@@ -92,6 +93,7 @@ export async function start() {
   await connect();
   console.log(`[db] using ${db.kind}${db.kind === 'pglite' ? ` (embedded, data in ${path.join(config.dataDir, 'pgdata')})` : ''}`);
   await migrate();
+  await loadLocalities();
   await seedMasters();
   await ensureAdmin();
   await seedSamples();

@@ -22,6 +22,12 @@ function TypeLink({ types, children }: { types: string; children: any }) {
   return <Link to={`/search?types=${types}`} className={active ? 'active' : ''}>{children}</Link>;
 }
 
+function Wordmark({ name }: { name?: string }) {
+  const n = name || 'Askmedi';
+  if (!/^askmedi$/i.test(n)) return <span className="wordmark">{n}</span>;
+  return <span className="wordmark"><span className="wm-ask">Ask</span><span className="wm-medi">medi</span></span>;
+}
+
 function Header() {
   const { user, setUser, meta } = useApp();
   const [open, setOpen] = useState(false);
@@ -32,7 +38,7 @@ function Header() {
     <header className="site-header">
       <div className="wrap header-row">
         <Link to="/" className="brand" onClick={close}>
-          <span className="brand-mark" aria-hidden>+</span>{meta?.site.name || 'Askmedi'}
+          <img src="/brand/askmedi-logo.png" alt="" className="brand-logo" width="73" height="40" /><Wordmark name={meta?.site.name} />
         </Link>
         <button className="icon-btn menu-btn" aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
         <nav className={`main-nav ${open ? 'open' : ''}`} onClick={close}>
@@ -67,7 +73,7 @@ function Footer() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div>
-          <div className="brand"><span className="brand-mark" aria-hidden>+</span>{meta?.site.name || 'Askmedi'}</div>
+          <div className="brand"><img src="/brand/askmedi-logo.png" alt="" className="brand-logo" width="73" height="40" /><Wordmark name={meta?.site.name} /></div>
           <p className="muted">{meta?.site.tagline}</p>
           <p className="muted small">Askmedi gives general information only and is not a substitute for professional medical advice. In an emergency call 000.</p>
         </div>

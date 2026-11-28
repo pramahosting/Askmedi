@@ -9,6 +9,7 @@ import { getSetting, planPrices } from '../services/settings.js';
 import { sendMail } from '../services/mail.js';
 import { aiStatus } from '../ai/groq.js';
 import { paypalConfigured } from '../services/paypal.js';
+import { AU_STATES, COUNTRIES, suburbs, nearest } from '../services/places.js';
 
 const r = Router();
 const writeLimiter = rateLimit({ windowMs: 10 * 60_000, limit: 40, standardHeaders: true, legacyHeaders: false });
@@ -33,6 +34,21 @@ r.get('/meta', async (_req, res) => {
     payments: { paypal: paypal.configured, mode: paypal.mode },
     site: { name: site[0], tagline: site[1], currency: site[2], tileUrl: site[3], supportEmail: site[4] },
   });
+});
+
+r.get('/places/countries', async (_req, res) => {
+  const used = await db.many(`SELECT DISTINCT country FROM profiles WHERE NOT is_del AND is_pub AND country IS NOT NULL AND country <> ''`);
+  const set = new Set(COUNTRIES);
+  for (const u of used) set.add(u.country);
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json({ countries: ['Australia', ...[...set].filter((c) => c !== 'Australia').sort((a, b) => a.localeCompare(b))], withListings: used.map((u) => u.country).sort(), states: AU_STATES });
+});
+r.get('/places/suburbs', async (req, res) => {
+  res.json({ items: await suburbs(req.query.q, req.query.state, req.query.limit) });
+});
+r.get('/places/nearest', async (req, res) => {
+  const place = await nearest(Number(req.query.lat), Number(req.query.lng));
+  res.json({ place });
 });
 
 r.get('/stats', async (_req, res) => {

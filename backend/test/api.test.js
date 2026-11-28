@@ -16,6 +16,7 @@ const { connect, db } = await import('../src/db.js');
 const { migrate } = await import('../src/migrate.js');
 const { seedMasters, seedSamples } = await import('../src/seed.js');
 const { ensureAdmin } = await import('../src/services/auth.js');
+const { loadLocalities } = await import('../src/services/places.js');
 const { createApp } = await import('../src/server.js');
 
 let server; let base;
@@ -36,12 +37,28 @@ function client() {
 }
 
 before(async () => {
-  await connect(); await migrate(); await seedMasters(); await ensureAdmin(); await seedSamples();
+  await connect(); await migrate(); await loadLocalities(); await seedMasters(); await ensureAdmin(); await seedSamples();
   const app = await createApp();
   await new Promise((r) => { server = app.listen(0, r); });
   base = `http://127.0.0.1:${server.address().port}/api/v1`;
 });
 after(async () => { server?.close(); await db.close(); });
+
+test('places: countries, suburbs, nearest, search by any Australian suburb', async () => {
+  const c = client();
+  const p = (await c.get('/places/countries')).body;
+  assert.equal(p.countries[0], 'Australia');
+  assert.ok(p.countries.includes('Thailand') && p.countries.length > 200);
+  assert.equal(p.states.length, 8);
+  const s = (await c.get('/places/suburbs?q=parram&state=NSW')).body.items;
+  assert.equal(s[0].locality, 'Parramatta');
+  assert.equal((await c.get('/places/suburbs?q=2150')).body.items[0].postcode, '2150');
+  const n = (await c.get('/places/nearest?lat=-33.8136&lng=151.0034')).body.place;
+  assert.equal(n.locality, 'Parramatta');
+  // Westmead has no sample listing, but is a known suburb: distance search still works.
+  const r = (await c.get('/search?location=Westmead%20NSW&radius=10')).body;
+  assert.ok(r.center && r.total >= 1);
+});
 
 test('health and meta', async () => {
   const c = client();

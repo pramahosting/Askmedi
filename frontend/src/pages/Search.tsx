@@ -39,7 +39,7 @@ export default function Search() {
 
   return (
     <div className="search-page">
-      <div className="search-top"><div className="wrap"><SearchBar compact initial={{ q: params.q, location: params.location, types: params.types }} /></div></div>
+      <div className="search-top"><div className="wrap"><SearchBar compact initial={params} /></div></div>
       <div className="wrap search-layout">
         <aside className={`filters ${showFilters ? 'open' : ''}`}>
           <h3>Refine</h3>
@@ -75,10 +75,7 @@ export default function Search() {
           {person && <label className="check"><input type="checkbox" checked={params.accepting === 'true'} onChange={(e) => set('accepting', e.target.checked && 'true')} /> Accepting new patients</label>}
           <label className="check"><input type="checkbox" checked={params.telehealth === 'true'} onChange={(e) => set('telehealth', e.target.checked && 'true')} /> Telehealth</label>
           <label className="check"><input type="checkbox" checked={params.verified === 'true'} onChange={(e) => set('verified', e.target.checked && 'true')} /> Verified only</label>
-          {types.includes('tourism') && (
-            <label className="field"><span>Country</span><input value={params.country || ''} onChange={(e) => set('country', e.target.value)} placeholder="e.g. Thailand" /></label>
-          )}
-          <button className="link-btn" onClick={() => setSp(new URLSearchParams(Object.entries({ q: params.q || '', types: params.types || '', location: params.location || '' }).filter(([, v]) => v)))}>Clear filters</button>
+          <button className="link-btn" onClick={() => setSp(new URLSearchParams(Object.entries(params).filter(([k, v]) => v && ['q', 'types', 'location', 'country', 'state', 'place', 'lat', 'lng', 'radius', 'sort'].includes(k))))}>Clear filters</button>
         </aside>
 
         <section className="results">

@@ -1,6 +1,7 @@
 import { db } from '../db.js';
 import { CORE_FIELDS, DETAIL_FIELDS, PROFILE_TYPES, TYPE_KEYS, ratingCategories } from '../catalog.js';
 import { HttpError } from './auth.js';
+import { findLocality } from './places.js';
 
 const BOOL_FIELDS = new Set(['accepting_new_patients', 'telehealth']);
 const NUM_FIELDS = new Set(['lat', 'lng']);
@@ -161,6 +162,8 @@ const DIST = (latP, lngP) => `(6371 * acos(LEAST(1, GREATEST(-1, cos(radians(${l
 export async function resolvePlace(text) {
   const t = String(text || '').trim();
   if (!t) return null;
+  const loc = await findLocality(t).catch(() => null);
+  if (loc) return { lat: Number(loc.lat), lng: Number(loc.lng), label: `${loc.locality} ${loc.state} ${loc.postcode}` };
   const m = t.match(/^(.*?)[,\s]*(\b(?:NSW|VIC|QLD|SA|WA|TAS|NT|ACT)\b)?[,\s]*(\d{4})?$/i);
   const place = (m?.[1] || t).trim();
   const state = m?.[2] || null;
@@ -263,7 +266,7 @@ export async function searchProfiles(opts, { admin = false } = {}) {
   return {
     total: rows[0]?.total || 0,
     page, pageSize,
-    center: haveGeo ? { lat, lng, label: place?.label || null } : null,
+    center: haveGeo ? { lat, lng, label: place?.label || (opts.place ? String(opts.place).slice(0, 80) : null) } : null,
     items: rows.map(({ total, rank: _r, ...r }) => ({ ...r, address: addressLine(r), distance: r.distance == null ? null : Math.round(r.distance * 10) / 10 })),
   };
 }

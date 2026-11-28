@@ -1,0 +1,27 @@
+Askmedi update: changed files (copy over your Askmedi folder, keeping the folder structure)
+
+A = new file, M = changed file, D = delete this file
+
+M README.md
+A backend/data/au_localities.csv
+A backend/migrations/002_places.sql
+M backend/src/routes/public.js
+M backend/src/server.js
+A backend/src/services/places.js
+M backend/src/services/profiles.js
+M backend/test/api.test.js
+M docs/FEATURES.md
+M frontend/index.html
+A frontend/public/brand/askmedi-logo.png
+A frontend/public/brand/hero-poster.jpg
+A frontend/public/brand/hero.mp4
+A frontend/public/brand/how-askmedi.png
+A frontend/public/favicon.png
+D frontend/public/favicon.svg
+M frontend/src/App.tsx
+M frontend/src/components/SearchBar.tsx
+M frontend/src/pages/Home.tsx
+M frontend/src/pages/Search.tsx
+M frontend/src/style.css
+
+After copying: delete frontend/public/favicon.svg, then run app.cmd (it rebuilds the site; or start-local.ps1 -Rebuild).
