@@ -53,6 +53,9 @@ test('places: countries, suburbs, nearest, search by any Australian suburb', asy
   const s = (await c.get('/places/suburbs?q=parram&state=NSW')).body.items;
   assert.equal(s[0].locality, 'Parramatta');
   assert.equal((await c.get('/places/suburbs?q=2150')).body.items[0].postcode, '2150');
+  const vic = (await c.get('/places/suburbs?state=VIC')).body.items;
+  assert.ok(vic.length > 2000 && vic.every((x) => x.state === 'VIC'), 'all VIC suburbs listed when no text typed');
+  assert.equal((await c.get('/places/suburbs?q=')).body.items.length, 0);
   const n = (await c.get('/places/nearest?lat=-33.8136&lng=151.0034')).body.place;
   assert.equal(n.locality, 'Parramatta');
   // Westmead has no sample listing, but is a known suburb: distance search still works.
@@ -256,5 +259,25 @@ test('AI: Ask Medi and review summary through LangChain + Groq (mock Groq server
     await a.put('/admin/settings', { 'groq.api_key': '__clear__' });
     delete process.env.GROQ_BASE_URL;
     mock.close();
+  }
+});
+
+test('admin username login from ADMIN_EMAIL / ADMIN_PASSWORD, demo admin switched off', async () => {
+  const { config } = await import('../src/config.js');
+  const saved = { email: config.adminEmail, pw: config.adminPassword };
+  try {
+    config.adminEmail = 'admin'; config.adminPassword = 'Pks9948$1';
+    await ensureAdmin();
+    const c = client();
+    const ok = await c.post('/auth/login', { email: 'Admin', password: 'Pks9948$1' });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.equal((await c.get('/admin/dashboard')).status, 200);
+    assert.equal((await client().post('/auth/login', { email: 'admin@askmedi.local', password: 'admin12345' })).status, 401);
+    config.adminPassword = 'Newpass123';
+    await ensureAdmin({ reset: true });
+    assert.equal((await client().post('/auth/login', { email: 'admin', password: 'Newpass123' })).status, 200);
+  } finally {
+    config.adminEmail = saved.email; config.adminPassword = saved.pw;
+    await db.query(`UPDATE users SET is_active=true WHERE email='admin@askmedi.local'`);
   }
 });

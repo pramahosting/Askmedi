@@ -29,8 +29,8 @@ Neon or any other PostgreSQL 14+ works too. Use its connection string as `DATABA
 | `DATABASE_URL` | the PostgreSQL connection string (you can link the add-on's `POSTGRES_URI` / connection string variable directly) |
 | `FRONTEND_ORIGIN` | the public address, `https://...`, no trailing slash (e.g. `https://askmedi.com.au` or the `*.code.run` address) |
 | `AUTH_SECRET` | random string, 40+ characters. It signs sessions; changing it signs everyone out |
-| `ADMIN_EMAIL` | email address of the first administrator |
-| `ADMIN_PASSWORD` | first administrator password, 10+ characters. Change it after first sign-in |
+| `ADMIN_EMAIL` | administrator sign-in: an email address or a plain username such as `admin` |
+| `ADMIN_PASSWORD` | administrator password, 8+ characters with letters and numbers. Mark it as a secret |
 | `SETTINGS_ENCRYPTION_KEY` | another random string. It encrypts secrets saved in Admin Console. **Do not lose or change it**, or saved secrets must be re-entered |
 
 Generate random strings with, for example, `node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"`.

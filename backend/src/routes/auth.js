@@ -45,7 +45,8 @@ r.post('/register', limiter, async (req, res) => {
 });
 
 r.post('/login', limiter, async (req, res) => {
-  const body = z.object({ email, password: z.string().min(1) }).parse(req.body);
+  // Sign-in takes an email, or the administrator's username when ADMIN_EMAIL is a plain name such as "admin".
+  const body = z.object({ email: z.string().trim().toLowerCase().min(1).max(200), password: z.string().min(1) }).parse(req.body);
   const user = await db.one('SELECT * FROM users WHERE email=$1', [body.email]);
   if (user?.locked_until && new Date(user.locked_until) > new Date()) throw new HttpError(423, 'Too many failed attempts. Try again in 15 minutes or reset your password.');
   if (!user || !user.is_active || !(await checkPassword(body.password, user.password_hash))) {

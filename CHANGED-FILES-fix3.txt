@@ -1,0 +1,14 @@
+Askmedi fix 3: admin login. Copy over your Askmedi folder, keeping the folder structure, then run app.cmd.
+If you already have a .env file, add the two ADMIN_ lines to it instead of replacing it.
+
+A .env (local settings, not committed)
+M .env.example
+M README.md
+A app-reset-admin.cmd
+M backend/src/config.js
+A backend/src/resetAdmin.js
+M backend/src/routes/auth.js
+M backend/src/services/auth.js
+M backend/test/api.test.js
+M docs/NORTHFLANK.md
+M frontend/src/pages/Auth.tsx

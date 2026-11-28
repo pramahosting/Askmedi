@@ -48,7 +48,7 @@ export function validateHostedConfig() {
   const problems = [];
   if (!config.databaseUrl) problems.push('DATABASE_URL is required when HOSTED=true.');
   if (config.authSecret.length < 40 || config.authSecret.startsWith('local-dev')) problems.push('AUTH_SECRET must be a random string of 40+ characters.');
-  if (config.adminPassword === 'admin12345' || config.adminPassword.length < 10) problems.push('ADMIN_PASSWORD must be set to 10+ characters (not the demo password).');
+  if (config.adminPassword === 'admin12345' || config.adminPassword.length < 8 || !/[A-Za-z]/.test(config.adminPassword) || !/\d/.test(config.adminPassword)) problems.push('ADMIN_PASSWORD must be set to 8+ characters with letters and numbers (not the demo password).');
   if (config.settingsKey === 'local-settings-key') problems.push('SETTINGS_ENCRYPTION_KEY must be set.');
   if (/localhost|127\.0\.0\.1/.test(config.frontendOrigin)) problems.push('FRONTEND_ORIGIN must be your public https address.');
   return problems;

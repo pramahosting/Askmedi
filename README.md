@@ -20,7 +20,7 @@ See [docs/FEATURES.md](docs/FEATURES.md) for the full feature list and how each 
 1. Install **Node.js 20 or later** (LTS) from https://nodejs.org.
 2. Double-click **`app.cmd`**.
    On first launch it installs the packages (internet needed), builds the web app, creates the local database with sample data, starts the server and opens http://localhost:8000.
-3. Sign in as the administrator: **admin@askmedi.local** / **admin12345**. Change the password under *My account*.
+3. Sign in as the administrator. Without a `.env` file this is **admin@askmedi.local** / **admin12345**. To use your own login, put `ADMIN_EMAIL=admin` (an email or a plain username) and `ADMIN_PASSWORD=...` (8+ characters, letters and numbers) in a `.env` file in the Askmedi folder and start app.cmd: the new admin is created and the demo admin is switched off. To change the admin password later, edit `.env` and run **app-reset-admin.cmd**.
 
 - `app-stop.cmd` stops the app. `app-logs.cmd` shows the logs (also in `docs\logs`).
 - `app.cmd -Rebuild` forces a fresh build of the web app.

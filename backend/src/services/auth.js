@@ -92,14 +92,30 @@ export async function canManageProfile(user, profileId) {
   return !!r;
 }
 
-export async function ensureAdmin() {
+export const DEMO_ADMIN = 'admin@askmedi.local';
+
+/**
+ * Makes sure the administrator from ADMIN_EMAIL / ADMIN_PASSWORD exists.
+ * reset=true also sets its password back to ADMIN_PASSWORD (used by app-reset-admin.cmd).
+ * When a different admin login is configured, the built-in demo admin is switched off.
+ */
+export async function ensureAdmin({ reset = false } = {}) {
+  const hash = await hashPassword(config.adminPassword);
   const existing = await db.one('SELECT id FROM users WHERE email=$1', [config.adminEmail]);
-  if (existing) return;
-  await db.query(
-    `INSERT INTO users(email, name, password_hash, role, email_verified) VALUES ($1,'Administrator',$2,'admin',true)`,
-    [config.adminEmail, await hashPassword(config.adminPassword)],
-  );
-  console.log(`[auth] created administrator ${config.adminEmail}`);
+  if (!existing) {
+    await db.query(
+      `INSERT INTO users(email, name, password_hash, role, email_verified) VALUES ($1,'Administrator',$2,'admin',true)`,
+      [config.adminEmail, hash],
+    );
+    console.log(`[auth] created administrator ${config.adminEmail}`);
+  } else if (reset) {
+    await db.query(`UPDATE users SET password_hash=$2, role='admin', is_active=true WHERE id=$1`, [existing.id, hash]);
+    console.log(`[auth] reset the password for administrator ${config.adminEmail}`);
+  }
+  if (config.adminEmail !== DEMO_ADMIN) {
+    const r = await db.query(`UPDATE users SET is_active=false WHERE email=$1 AND role='admin' AND is_active`, [DEMO_ADMIN]);
+    if (r.rowCount) console.log(`[auth] switched off the demo administrator ${DEMO_ADMIN}`);
+  }
 }
 
 export async function audit(userId, action, target, details = {}) {
