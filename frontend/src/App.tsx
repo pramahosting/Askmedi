@@ -145,7 +145,7 @@ export default function App() {
       </main>
       <Footer />
       {meta?.ai.available && !askOpen && (
-        <button className="ask-fab" onClick={() => setAskOpen(true)} aria-label="Ask Medi"><Sparkles size={20} /> Ask Medi</button>
+        <button className="ask-fab" onClick={() => setAskOpen(true)} aria-label="Ask Medi assistant"><Sparkles size={20} /> Ask</button>
       )}
       {askOpen && <AskMedi onClose={() => setAskOpen(false)} />}
     </div>
