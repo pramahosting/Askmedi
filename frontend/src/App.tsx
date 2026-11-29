@@ -1,6 +1,6 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate, Navigate, useLocation } from 'react-router-dom';
-import { Menu, X, UserRound, LogOut, Shield, Building2, Sparkles } from 'lucide-react';
+import { Menu, X, UserRound, LogOut, Shield, Building2, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { useApp } from './store';
 import { api } from './api';
 import Home from './pages/Home';
@@ -28,6 +28,33 @@ function Wordmark({ name }: { name?: string }) {
   return <span className="wordmark"><span className="wm-ask">Ask</span><span className="wm-medi">medi</span></span>;
 }
 
+function UserMenu({ user, onLogout }: { user: any; onLogout: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const loc = useLocation();
+  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    const h = (e: MouseEvent | TouchEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', h); document.addEventListener('touchstart', h);
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h); };
+  }, []);
+  return (
+    <div className={`user-menu ${open ? 'open' : ''}`} ref={ref}>
+      <button type="button" className="link-btn user-btn" aria-haspopup="menu" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>
+        <UserRound size={16} /> <span className="user-name">{user.name}</span> {open ? <ChevronUp size={16} className="chev" /> : <ChevronDown size={16} className="chev" />}
+      </button>
+      {open && (
+        <div className="user-dropdown" role="menu">
+          {user.role === 'admin' && <Link to="/admin" role="menuitem"><Shield size={16} /> Admin console</Link>}
+          {(user.role === 'owner' || user.role === 'admin') && <Link to="/my/listings" role="menuitem"><Building2 size={16} /> My listings</Link>}
+          <Link to="/account" role="menuitem"><UserRound size={16} /> My account</Link>
+          <button type="button" className="link-btn" role="menuitem" onClick={onLogout}><LogOut size={16} /> Sign out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Header() {
   const { user, setUser, meta } = useApp();
   const [open, setOpen] = useState(false);
@@ -49,12 +76,7 @@ function Header() {
           <NavLink to="/pricing">For providers</NavLink>
           <span className="nav-sep" />
           {user ? (
-            <>
-              {user.role === 'admin' && <NavLink to="/admin"><Shield size={16} /> Admin</NavLink>}
-              {(user.role === 'owner' || user.role === 'admin') && <NavLink to="/my/listings"><Building2 size={16} /> My listings</NavLink>}
-              <NavLink to="/account"><UserRound size={16} /> {user.name.split(' ')[0]}</NavLink>
-              <button className="link-btn" onClick={logout}><LogOut size={16} /> Sign out</button>
-            </>
+            <UserMenu user={user} onLogout={logout} />
           ) : (
             <>
               <NavLink to="/login">Sign in</NavLink>

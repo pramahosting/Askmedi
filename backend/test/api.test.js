@@ -281,3 +281,17 @@ test('admin username login from ADMIN_EMAIL / ADMIN_PASSWORD, demo admin switche
     await db.query(`UPDATE users SET is_active=true WHERE email='admin@askmedi.local'`);
   }
 });
+
+test('admin console is for administrators only: anonymous 401, patient and provider 403 on every admin API', async () => {
+  await db.query(`UPDATE users SET role='owner' WHERE email='jordan@sample.askmedi.local'`);
+  const paths = ['/admin/dashboard', '/admin/profiles', '/admin/users', '/admin/settings', '/admin/claims', '/admin/payments', '/admin/audit', '/admin/export/profiles'];
+  const anon = client();
+  for (const p of paths) assert.equal((await anon.get(p)).status, 401, p);
+  for (const email of ['alex@sample.askmedi.local', 'jordan@sample.askmedi.local']) {
+    const c = client();
+    assert.equal((await c.post('/auth/login', { email, password: 'Sample12345' })).status, 200);
+    for (const p of paths) assert.equal((await c.get(p)).status, 403, `${email} ${p}`);
+    assert.equal((await c.put('/admin/users/1', { role: 'admin' })).status, 403);
+    assert.equal((await c.post('/admin/profiles/bulk', { ids: [1], action: 'delete' })).status, 403);
+  }
+});
